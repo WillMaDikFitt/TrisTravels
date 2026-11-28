@@ -10,24 +10,24 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import type { Journey } from "@/data/journeys";
 import { submitEnquiry } from "@/lib/actions/enquiries";
 import { formatINR, cn } from "@/lib/utils";
+import { seatsLeft, upcomingDepartures } from "@/lib/journey-seats";
+import { DeparturePicker } from "./DeparturePicker";
 
-function formatDeparture(iso: string) {
-  return new Date(`${iso}T12:00:00`).toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
+const MAX_ADULTS = 10;
+const MAX_CHILDREN = 5;
 
 export function FixedRegisterForm({ journey }: { journey: Journey }) {
   const { user, profile } = useAuth();
-  const dates = journey.departureSeats?.map((d) => d.date) ?? [];
+  const hasDepartures = (journey.departureSeats?.length ?? 0) > 0;
+  // Only upcoming dates with seats left can be reserved; the server re-checks on submit.
+  const upcoming = upcomingDepartures(journey.departureSeats);
+  const openDepartures = upcoming.filter((d) => seatsLeft(d) > 0);
 
   const [name, setName] = useState(profile?.name ?? "");
   const [email, setEmail] = useState(profile?.email ?? "");
   const [phone, setPhone] = useState(profile?.phone ?? "");
   const [cityCountry, setCityCountry] = useState("");
-  const [departureDate, setDepartureDate] = useState(dates[0] ?? "");
+  const [departureDate, setDepartureDate] = useState(openDepartures[0]?.date ?? "");
   const [adults, setAdults] = useState("1");
   const [children, setChildren] = useState("0");
   const [childAges, setChildAges] = useState("");
@@ -46,16 +46,52 @@ export function FixedRegisterForm({ journey }: { journey: Journey }) {
     if (profile?.phone) setPhone((p) => p || profile.phone || "");
   }, [profile]);
 
+  const selected = openDepartures.find((d) => d.date === departureDate);
+  // Without a departure calendar there's no seat limit — fall back to the usual caps.
+  const left = selected ? seatsLeft(selected) : MAX_ADULTS + MAX_CHILDREN;
+  const maxAdults = Math.min(MAX_ADULTS, left);
+  const maxChildren = Math.min(MAX_CHILDREN, Math.max(0, left - Number(adults)));
+  const travellers = Number(adults) + Number(children);
+
+  const pickDate = (date: string) => {
+    setDepartureDate(date);
+    const room = seatsLeft(openDepartures.find((d) => d.date === date) ?? { seats: 0, held: 0, booked: 0 });
+    const nextAdults = Math.max(1, Math.min(Number(adults), MAX_ADULTS, room));
+    setAdults(String(nextAdults));
+    setChildren(String(Math.min(Number(children), Math.max(0, room - nextAdults))));
+  };
+
   const valid =
     name.trim() &&
     (!email.trim() || email.includes("@")) &&
     phone.trim().length >= 8 &&
     cityCountry.trim() &&
     Number(adults) >= 1 &&
+    travellers <= left &&
     (Number(children) === 0 || childAges.trim()) &&
-    (dates.length === 0 || departureDate) &&
+    (!hasDepartures || selected) &&
     roomPreference &&
     agreed;
+
+  if (hasDepartures && !openDepartures.length && !done) {
+    return (
+      <div className="rounded-3xl border border-outline-variant/25 bg-surface-container-lowest p-8 text-center shadow-ambient md:p-10">
+        <h2 className="font-display text-3xl text-primary">All departures are full</h2>
+        <p className="mt-3 text-on-surface-variant">
+          There are no seats left on upcoming dates for {journey.name}. Tell us your dates and
+          we&apos;ll plan a private version for you.
+        </p>
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
+          <Button href={`/journeys/${journey.slug}/enquire?mode=customise`} size="lg">
+            Customise this journey
+          </Button>
+          <Button href="/journeys?type=small-group" variant="ghost">
+            All fixed departures
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   if (done) {
     return (
@@ -186,16 +222,9 @@ export function FixedRegisterForm({ journey }: { journey: Journey }) {
             value={journey.name}
             disabled
           />
-          {dates.length > 0 ? (
+          {openDepartures.length > 0 ? (
             <div className="mt-4">
-              <FormSelect
-                label="Departure date"
-                name="departureDate"
-                required
-                value={departureDate}
-                onChange={setDepartureDate}
-                options={dates.map((d) => ({ value: d, label: formatDeparture(d) }))}
-              />
+              <DeparturePicker departures={upcoming} value={departureDate} onChange={pickDate} />
             </div>
           ) : null}
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -204,8 +233,11 @@ export function FixedRegisterForm({ journey }: { journey: Journey }) {
               name="adults"
               required
               value={adults}
-              onChange={setAdults}
-              options={Array.from({ length: 10 }, (_, i) => ({
+              onChange={(v) => {
+                setAdults(v);
+                setChildren((c) => String(Math.min(Number(c), Math.max(0, left - Number(v)))));
+              }}
+              options={Array.from({ length: Math.max(1, maxAdults) }, (_, i) => ({
                 value: String(i + 1),
                 label: String(i + 1),
               }))}
@@ -215,12 +247,17 @@ export function FixedRegisterForm({ journey }: { journey: Journey }) {
               name="children"
               value={children}
               onChange={setChildren}
-              options={Array.from({ length: 6 }, (_, i) => ({
+              options={Array.from({ length: maxChildren + 1 }, (_, i) => ({
                 value: String(i),
                 label: i === 0 ? "None" : String(i),
               }))}
             />
           </div>
+          {selected ? (
+            <p className="mt-2 text-xs text-on-surface-variant">
+              {left} seat{left === 1 ? "" : "s"} left on this date — children need a seat too.
+            </p>
+          ) : null}
           {Number(children) > 0 ? (
             <FormInput
               className="mt-4"

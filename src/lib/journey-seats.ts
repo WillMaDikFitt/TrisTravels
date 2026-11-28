@@ -1,5 +1,24 @@
+export type DepartureSeat = {
+  date: string;
+  seats: number;
+  held: number;
+  booked: number;
+  note?: string;
+};
+
 export function seatsLeft(d: { seats: number; held: number; booked: number }) {
   return Math.max(0, d.seats - d.held - d.booked);
+}
+
+export function todayIso() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+/** Departures from today on, soonest first — full ones included. */
+export function upcomingDepartures(seats?: DepartureSeat[], today = todayIso()) {
+  return [...(seats ?? [])]
+    .filter((d) => d.date >= today)
+    .sort((a, b) => a.date.localeCompare(b.date));
 }
 
 export function nextOpenDeparture(

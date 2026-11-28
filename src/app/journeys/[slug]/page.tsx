@@ -26,6 +26,7 @@ import { ListingFaqCta } from "@/components/listings/ListingFaqCta";
 import { CURATED_ONLINE_BOOK_DAYS } from "@/data/journey-options";
 import { FIXED_DEPARTURE_PATCHES } from "@/data/fixed-departures";
 import { journeyListingMetaItems } from "@/components/listings/JourneyListingMeta";
+import { seatsLeft, upcomingDepartures } from "@/lib/journey-seats";
 
 const GLANCE_ICONS: Record<string, LucideIcon> = {
   Duration: Clock3,
@@ -68,14 +69,14 @@ export default async function JourneyDetailPage({ params }: Props) {
 
   const isFixed = journey.type === "small-group";
   const fixedMeta = isFixed ? FIXED_DEPARTURE_PATCHES[journey.slug] : undefined;
-  const departureList =
-    journey.departureSeats?.map((d) =>
+  const departureList = upcomingDepartures(journey.departureSeats).map(
+    (d) =>
       new Date(`${d.date}T12:00:00`).toLocaleDateString("en-IN", {
         day: "numeric",
         month: "short",
         year: "numeric",
-      }),
-    ) ?? [];
+      }) + (seatsLeft(d) > 0 ? "" : " (sold out)"),
+  );
   const glance = [
     ...journeyListingMetaItems(journey),
     ...(isFixed && journey.groupSize

@@ -46,6 +46,7 @@ export function ListingShell({
   sidebar,
   children,
   footer,
+  eyebrowClassName,
   titleClassName,
   introClassName,
   contentClassName,
@@ -57,6 +58,8 @@ export function ListingShell({
   sidebar: React.ReactNode;
   children: React.ReactNode;
   footer?: React.ReactNode;
+  /** Replaces the eyebrow's default size. */
+  eyebrowClassName?: string;
   titleClassName?: string;
   introClassName?: string;
   contentClassName?: string;
@@ -65,7 +68,14 @@ export function ListingShell({
     <div className="bg-surface">
       <section className="px-margin-mobile pt-[calc(var(--header-offset)+2rem)] pb-10 md:px-margin-desktop md:pt-[calc(var(--header-offset)+2.5rem)] md:pb-14">
         <div className="mx-auto w-full max-w-container-max">
-          <p className="label-caps text-highlight">{eyebrow}</p>
+          <p
+            className={cn(
+              "label-caps text-highlight",
+              eyebrowClassName ?? "text-lg! leading-7! md:text-base! md:leading-6!",
+            )}
+          >
+            {eyebrow}
+          </p>
           <h1
             className={cn(
               "mt-2 font-display text-3xl text-primary md:text-4xl",

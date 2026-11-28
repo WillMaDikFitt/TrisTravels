@@ -7,9 +7,28 @@ import {
   readFirestoreCollection,
   sanitizeForClient,
 } from "@/lib/firebase/admin-read";
+import { revalidatePath } from "next/cache";
 import type { EnquiryRecord, EnquirySource } from "@/lib/types";
 import { memoryStore, uid } from "@/lib/store";
 import { notifyStaffNewLead } from "@/lib/email";
+import { seatsLeft, todayIso, type DepartureSeat } from "@/lib/journey-seats";
+
+/** A "Reserve my seat" request for one fixed-departure date — it holds seats as it's saved. */
+function fixedSeatRequest(payload: EnquiryRecord["payload"]) {
+  if (payload?.bookingType !== "fixed-departure-register") return null;
+  const slug = String(payload.journeySlug ?? "").trim();
+  const date = String(payload.departureDate ?? "").trim();
+  if (!slug || !date) return null;
+  const travellers =
+    Math.max(0, Math.floor(Number(payload.adults) || 0)) +
+    Math.max(0, Math.floor(Number(payload.children) || 0));
+  return { slug, date, travellers: Math.max(1, travellers) };
+}
+
+function seatsError(left: number) {
+  if (left <= 0) return "Sorry — this departure is now full. Please pick another date.";
+  return `Only ${left} seat${left === 1 ? "" : "s"} left on this date. Please reduce travellers or pick another date.`;
+}
 
 /** Firestore rejects `undefined` field values — strip before write. */
 function stripUndefined<T>(value: T): T {
@@ -78,7 +97,40 @@ export async function submitEnquiry(input: {
     });
 
     const db = getAdminDb();
-    if (db) {
+    const seatRequest = fixedSeatRequest(record.payload);
+    if (db && seatRequest) {
+      // Check and hold the seats in one transaction, so two guests can't both take the last ones.
+      const result = await db
+        .runTransaction(async (tx) => {
+          const journeyRef = db.collection("journeys").doc(seatRequest.slug);
+          const snap = await tx.get(journeyRef);
+          const seats = (snap.data()?.departureSeats ?? []) as DepartureSeat[];
+          const index = seats.findIndex((d) => d.date === seatRequest.date);
+          if (index < 0 || seats[index].date < todayIso()) {
+            return { ok: false as const, error: "This departure date is no longer available. Please pick another." };
+          }
+          const left = seatsLeft(seats[index]);
+          if (seatRequest.travellers > left) return { ok: false as const, error: seatsError(left) };
+          tx.update(journeyRef, {
+            departureSeats: stripUndefined(
+              seats.map((d, i) =>
+                i === index ? { ...d, held: (Number(d.held) || 0) + seatRequest.travellers } : d,
+              ),
+            ),
+          });
+          record.payload = { ...record.payload, seatsHeld: seatRequest.travellers };
+          tx.set(db.collection("enquiries").doc(record.id), record);
+          return { ok: true as const };
+        })
+        .catch((err) => {
+          console.error("submitEnquiry seat hold failed:", err);
+          return { ok: false as const, error: "Could not send just now. Try again." };
+        });
+      if (!result.ok) return result;
+      for (const path of [`/journeys/${seatRequest.slug}`, `/journeys/${seatRequest.slug}/enquire`, "/journeys"]) {
+        revalidatePath(path);
+      }
+    } else if (db) {
       try {
         await db.collection("enquiries").doc(record.id).set(record);
       } catch (err) {
