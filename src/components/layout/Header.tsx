@@ -56,6 +56,21 @@ const moreGroups = [
   },
 ] as const;
 
+/** Phone menu: these sections share the first card; the "More" groups follow in their own cards. */
+const mobileMenuSections = [
+  {
+    label: "Experiences",
+    links: [
+      {
+        href: "/experiences",
+        title: "Experiences",
+        tag: "A few hours to a full day in the hills",
+      },
+    ],
+  },
+  { label: "Journeys", links: journeyLinks },
+];
+
 /** Section headings in the phone menu. */
 const mobileMenuHeading = "label-caps text-highlight text-[28px]! leading-[34px]!";
 
@@ -427,40 +442,31 @@ export function Header() {
               )}
             </div>
 
-            <section className="rounded-2xl border border-outline-variant/25 bg-surface-container-lowest p-4 shadow-[0_8px_24px_rgba(54,64,55,0.06)]">
-              <p className={mobileMenuHeading}>Experiences</p>
-              <Link
-                href="/experiences"
-                className="mt-1 flex items-center justify-between gap-3 py-3.5"
-              >
-                <span>
-                  <span className="block font-medium text-primary">Experiences</span>
-                  <span className="mt-0.5 block text-xs text-on-surface-variant">
-                    A few hours to a full day in the hills
-                  </span>
-                </span>
-                <ArrowRight size={16} className="shrink-0 text-highlight" />
-              </Link>
-            </section>
-
-            <section className="mt-4 rounded-2xl border border-outline-variant/25 bg-surface-container-lowest p-4 shadow-[0_8px_24px_rgba(54,64,55,0.06)]">
-              <p className={mobileMenuHeading}>Journeys</p>
-              <div className="mt-1 divide-y divide-outline-variant/20">
-                {journeyLinks.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className="flex items-center justify-between gap-3 py-3.5"
-                  >
-                    <span>
-                      <span className="block font-medium text-primary">{item.title}</span>
-                      <span className="mt-0.5 block text-xs text-on-surface-variant">{item.tag}</span>
-                    </span>
-                    <ArrowRight size={16} className="shrink-0 text-highlight" />
-                  </Link>
-                ))}
-              </div>
-            </section>
+            {/* Experiences and Journeys in one card, divided by a rule. */}
+            <div className="divide-y divide-outline-variant/30 rounded-2xl border border-outline-variant/25 bg-surface-container-lowest px-4 shadow-[0_8px_24px_rgba(54,64,55,0.06)]">
+              {mobileMenuSections.map((section) => (
+                <section key={section.label} className="py-4">
+                  <p className={mobileMenuHeading}>{section.label}</p>
+                  <div className="mt-1 divide-y divide-outline-variant/20">
+                    {section.links.map((item) => (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        className="flex items-center justify-between gap-3 py-3.5"
+                      >
+                        <span>
+                          <span className="block font-medium text-primary">{item.title}</span>
+                          <span className="mt-0.5 block text-xs text-on-surface-variant">
+                            {item.tag}
+                          </span>
+                        </span>
+                        <ArrowRight size={16} className="shrink-0 text-highlight" />
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+              ))}
+            </div>
 
             {moreGroups.map((group) => (
               <section
@@ -479,7 +485,7 @@ export function Header() {
                       <span className="mt-0.5 block text-xs text-on-surface-variant">{item.tag}</span>
                     </span>
                     <ArrowRight size={16} className="shrink-0 text-highlight" />
-                    </Link>
+                  </Link>
                 ))}
               </section>
             ))}
