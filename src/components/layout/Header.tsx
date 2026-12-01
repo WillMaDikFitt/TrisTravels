@@ -9,7 +9,6 @@ import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
 import { TRIS_LOGO_ON_DARK, TRIS_LOGO_ON_LIGHT } from "@/components/brand/BrandLogo";
-import { EXPERIENCE_CATEGORIES } from "@/lib/catalog";
 import { useAuth } from "@/components/auth/AuthProvider";
 
 const offeringLinks = [
@@ -56,6 +55,9 @@ const moreGroups = [
     ],
   },
 ] as const;
+
+/** Section headings in the phone menu. */
+const mobileMenuHeading = "label-caps text-highlight text-[28px]! leading-[34px]!";
 
 const offeringPaths = new Set(offeringLinks.map((item) => item.href.split("?")[0]));
 const moreHrefs = moreGroups
@@ -426,30 +428,23 @@ export function Header() {
             </div>
 
             <section className="rounded-2xl border border-outline-variant/25 bg-surface-container-lowest p-4 shadow-[0_8px_24px_rgba(54,64,55,0.06)]">
-              <div className="mb-3 flex items-center justify-between gap-3">
-                <p className="label-caps text-highlight">Experiences</p>
-                <Link
-                  href="/experiences"
-                  className="text-[11px] font-bold tracking-[0.12em] text-highlight uppercase"
-                >
-                  Browse all
-                    </Link>
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                {EXPERIENCE_CATEGORIES.map((category) => (
-                  <Link
-                    key={category.id}
-                    href={`/experiences?type=${category.slug}`}
-                    className="rounded-xl bg-surface px-3 py-2.5 text-sm font-medium text-secondary transition active:bg-secondary-container"
-                  >
-                    {category.id}
-                    </Link>
-                  ))}
-              </div>
+              <p className={mobileMenuHeading}>Experiences</p>
+              <Link
+                href="/experiences"
+                className="mt-1 flex items-center justify-between gap-3 py-3.5"
+              >
+                <span>
+                  <span className="block font-medium text-primary">Experiences</span>
+                  <span className="mt-0.5 block text-xs text-on-surface-variant">
+                    A few hours to a full day in the hills
+                  </span>
+                </span>
+                <ArrowRight size={16} className="shrink-0 text-highlight" />
+              </Link>
             </section>
 
             <section className="mt-4 rounded-2xl border border-outline-variant/25 bg-surface-container-lowest p-4 shadow-[0_8px_24px_rgba(54,64,55,0.06)]">
-              <p className="label-caps text-highlight">Journeys</p>
+              <p className={mobileMenuHeading}>Journeys</p>
               <div className="mt-1 divide-y divide-outline-variant/20">
                 {journeyLinks.map((item) => (
                   <Link
@@ -472,7 +467,7 @@ export function Header() {
                 key={group.label}
                 className="mt-4 overflow-hidden rounded-2xl border border-outline-variant/25 bg-surface-container-lowest shadow-[0_8px_24px_rgba(54,64,55,0.06)]"
               >
-                <p className="label-caps px-4 pt-4 text-highlight">{group.label}</p>
+                <p className={cn(mobileMenuHeading, "px-4 pt-4")}>{group.label}</p>
                 {group.links.map((item) => (
                   <Link
                     key={item.href}

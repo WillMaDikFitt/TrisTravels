@@ -37,9 +37,7 @@ export function ExperiencesBrowser({ experiences }: { experiences: Experience[] 
   return (
     <ListingShell
       eyebrow="Experiences"
-      eyebrowClassName="text-3xl! leading-9! md:text-4xl! md:leading-10!"
       title="Days in the hills"
-      titleClassName="text-lg! leading-7! md:text-base! md:leading-6!"
       description="Immersions from a few hours to a full day — filter by how the day feels."
       sidebar={
         <div className="space-y-6">

@@ -116,11 +116,6 @@ export function JourneysBrowser({ journeys }: { journeys: Journey[] }) {
         eyebrow={isFixed ? FIXED_LISTING_INTRO.eyebrow : "Journeys"}
         title={title}
         description={description}
-        titleClassName={
-          isFixed
-            ? "text-4xl leading-[1.08] text-balance md:text-5xl lg:text-[3.25rem]"
-            : undefined
-        }
         introClassName={isFixed ? "mt-6" : undefined}
         contentClassName={isFixed ? "mt-12 md:mt-14" : undefined}
         intro={
