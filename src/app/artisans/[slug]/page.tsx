@@ -99,11 +99,6 @@ export default async function MakerPage({ params }: Props) {
     ),
   ];
 
-  const enquireHref = `/contact?${new URLSearchParams({
-    craft: maker.crafts[0]?.slug ?? maker.slug,
-    craftName: pieceNames ? `${maker.name} — ${pieceNames}` : maker.name,
-  })}`;
-
   const whatsappDigits = maker.whatsapp.replace(/\D/g, "");
   const instagramHandle = maker.instagram
     .replace(/^@/, "")
@@ -227,15 +222,6 @@ export default async function MakerPage({ params }: Props) {
                 </div>
               );
             })}
-          </div>
-          <div className="lg:shrink-0">
-            <Link
-              href={enquireHref}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold whitespace-nowrap text-on-primary transition hover:opacity-90"
-            >
-              Connect with the Maker
-              <ArrowRight size={15} aria-hidden />
-            </Link>
           </div>
         </div>
         <p className="mx-auto max-w-container-max px-margin-mobile pb-3 text-center text-xs text-on-surface-variant md:px-margin-desktop lg:-mt-1 lg:text-right">
