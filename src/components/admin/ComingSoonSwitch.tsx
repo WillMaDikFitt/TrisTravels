@@ -2,17 +2,33 @@
 
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
-import { loadCraftsComingSoon, saveCraftsComingSoon } from "@/lib/admin/crafts";
 
-/** Studio → Crafts: hide the public makers pages behind a "coming soon" page. Saves straight away. */
-export function ComingSoonSwitch() {
+type Props = {
+  /** Module-level functions, so the load effect runs once. */
+  load: () => Promise<boolean>;
+  save: (on: boolean) => Promise<{ ok: true } | { ok: false; error: string }>;
+  label?: string;
+  onTitle: string;
+  offTitle: string;
+  help: string;
+};
+
+/** Studio: hide public pages behind a "coming soon" page. Saves straight away. */
+export function ComingSoonSwitch({
+  load,
+  save,
+  label = "Coming soon page",
+  onTitle,
+  offTitle,
+  help,
+}: Props) {
   const [on, setOn] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
-    loadCraftsComingSoon()
+    load()
       .then((value) => {
         if (!cancelled) setOn(value);
       })
@@ -23,17 +39,22 @@ export function ComingSoonSwitch() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [load]);
 
   const toggle = async () => {
     if (on === null) return;
     const next = !on;
     setBusy(true);
     setError("");
-    const res = await saveCraftsComingSoon(next);
-    setBusy(false);
-    if (res.ok) setOn(next);
-    else setError(res.error);
+    try {
+      const res = await save(next);
+      if (res.ok) setOn(next);
+      else setError(res.error);
+    } catch {
+      setError("Could not save. Check your connection and try again.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -46,16 +67,13 @@ export function ComingSoonSwitch() {
       <div className="max-w-2xl">
         <p className="text-sm font-semibold text-[#1f2a24]">
           {on === null
-            ? "Coming soon page"
+            ? label
             : on
-              ? "Coming soon page is ON — guests can’t see the makers pages"
-              : "Coming soon page is OFF — the makers pages are live"}
+              ? onTitle
+              : offTitle}
         </p>
         <p className="mt-1 text-sm text-[#4a5a50]">
-          While on, the makers page and every maker profile show a “Something
-          exciting is on its way” page. Turn it off to publish them. You can
-          keep editing makers and crafts either way. Changes reach the site
-          within a minute.
+          {help}
         </p>
         {error ? <p className="mt-2 text-sm text-rose-700">{error}</p> : null}
       </div>
@@ -64,7 +82,7 @@ export function ComingSoonSwitch() {
         type="button"
         role="switch"
         aria-checked={on === true}
-        aria-label="Show coming soon page"
+        aria-label={label}
         disabled={on === null || busy}
         onClick={() => void toggle()}
         className="flex items-center gap-3 disabled:opacity-60"

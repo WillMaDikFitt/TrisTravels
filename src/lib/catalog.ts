@@ -64,6 +64,8 @@ export const DEFAULT_SETTINGS = {
   craftsPage: DEFAULT_CRAFTS_PAGE as Partial<CraftsPageCopy>,
   // Hidden behind "coming soon" until the makers pages are ready (Studio → Crafts).
   craftsComingSoon: true,
+  // Same for Studio → Beyond Meghalaya.
+  beyondComingSoon: true,
   aboutStory: DEFAULT_STORY_MOMENTS,
   impactImage: "",
   impact: [

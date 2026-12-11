@@ -54,7 +54,8 @@ export function ListingShell({
   title: string;
   description?: string;
   intro?: React.ReactNode;
-  sidebar: React.ReactNode;
+  /** Leave out to give the content the full width. */
+  sidebar?: React.ReactNode;
   children: React.ReactNode;
   footer?: React.ReactNode;
   titleClassName?: string;
@@ -83,13 +84,16 @@ export function ListingShell({
           {intro ? <div className={cn("mt-3", introClassName)}>{intro}</div> : null}
           <div
             className={cn(
-              "mt-8 grid items-start gap-8 lg:grid-cols-[16rem_1fr] lg:gap-10",
+              "mt-8 grid items-start gap-8 lg:gap-10",
+              sidebar && "lg:grid-cols-[16rem_1fr]",
               contentClassName,
             )}
           >
-            <aside className="h-fit rounded-2xl border border-outline-variant/30 bg-surface-container-lowest p-5 lg:sticky lg:top-[calc(var(--header-offset)+1rem)]">
-              {sidebar}
-            </aside>
+            {sidebar ? (
+              <aside className="h-fit rounded-2xl border border-outline-variant/30 bg-surface-container-lowest p-5 lg:sticky lg:top-[calc(var(--header-offset)+1rem)]">
+                {sidebar}
+              </aside>
+            ) : null}
             <div className="min-w-0">{children}{footer}</div>
           </div>
         </div>

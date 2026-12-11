@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { AdminButton, PageHeader } from "@/components/admin/ui";
 import { cn } from "@/lib/utils";
-import { ComingSoonSwitch } from "./_components/ComingSoonSwitch";
+import { ComingSoonSwitch } from "@/components/admin/ComingSoonSwitch";
+import { loadCraftsComingSoon, saveCraftsComingSoon } from "@/lib/admin/crafts";
 import { CraftsTab } from "./_components/CraftsTab";
 import { MakersTab } from "./_components/MakersTab";
 import { PageTextTab } from "./_components/PageTextTab";
@@ -51,7 +52,13 @@ function CraftsAdmin() {
         }
       />
 
-      <ComingSoonSwitch />
+      <ComingSoonSwitch
+        load={loadCraftsComingSoon}
+        save={saveCraftsComingSoon}
+        onTitle="Coming soon page is ON — guests can’t see the makers pages"
+        offTitle="Coming soon page is OFF — the makers pages are live"
+        help="While on, the makers page and every maker profile show a “Something exciting is on its way” page. Turn it off to publish them. You can keep editing makers and crafts either way. Changes reach the site within a minute."
+      />
 
       <div className="mb-5 flex flex-wrap gap-2" role="tablist">
         {tabs.map((t) => (

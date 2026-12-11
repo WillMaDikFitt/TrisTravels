@@ -82,6 +82,8 @@ export type Journey = {
   tourHighlights?: string[];
   whyTitle?: string;
   status?: "draft" | "active" | "hidden";
+  /** Travels outside Meghalaya — listed on /beyond-meghalaya, never on /journeys. */
+  beyondMeghalaya?: boolean;
   /** Soft-delete tombstone — seed cannot resurrect this slug. */
   removedFromCatalogue?: boolean;
   /** External / ops backend product ID (entered in Studio). */

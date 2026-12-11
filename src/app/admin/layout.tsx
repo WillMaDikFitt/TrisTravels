@@ -14,6 +14,7 @@ import {
   Inbox,
   Compass,
   Map,
+  Mountain,
   BookOpen,
   MapPin,
   PenLine,
@@ -49,6 +50,7 @@ const sections: { label: string; links: { href: string; label: string; icon: typ
     links: [
       { href: "/admin/experiences", label: "Experiences", icon: Compass },
       { href: "/admin/journeys", label: "Journeys", icon: Map },
+      { href: "/admin/beyond-meghalaya", label: "Beyond Meghalaya", icon: Mountain },
       { href: "/admin/fleet", label: "Vehicles", icon: CarFront },
       { href: "/admin/stays", label: "Stays", icon: BedDouble },
       { href: "/admin/faqs", label: "FAQs", icon: CircleHelp },

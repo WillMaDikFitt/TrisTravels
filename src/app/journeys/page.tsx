@@ -10,7 +10,8 @@ export default async function JourneysPage() {
   const all = await listJourneys().catch(() => journeys);
   return (
     <Suspense fallback={<div className="pt-header p-12 text-on-surface-variant">Loading journeys…</div>}>
-      <JourneysBrowser journeys={all} />
+      {/* Beyond Meghalaya journeys have their own page. */}
+      <JourneysBrowser journeys={all.filter((j) => !j.beyondMeghalaya)} />
     </Suspense>
   );
 }

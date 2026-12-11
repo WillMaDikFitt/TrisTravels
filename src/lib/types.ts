@@ -182,6 +182,8 @@ export type PlatformSettings = {
   craftsPage?: Partial<import("@/data/artisans").CraftsPageCopy>;
   /** Studio → Crafts switch: show a "coming soon" page instead of the makers pages. */
   craftsComingSoon?: boolean;
+  /** Studio → Beyond Meghalaya switch: show a "coming soon" page at /beyond-meghalaya. */
+  beyondComingSoon?: boolean;
 };
 
 export type JourneyDepartureSeat = {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, usePathname, useRouter } from "next/navigation";
 import type { Journey } from "@/data/journeys";
 import { getJourney as getStaticJourney } from "@/data/journeys";
 import {
@@ -151,6 +151,9 @@ export default function JourneyEditorPage() {
   const params = useParams<{ slug: string }>();
   const slugKey = decodeURIComponent(String(params.slug ?? ""));
   const router = useRouter();
+  // Also mounted at /admin/beyond-meghalaya/[slug].
+  const beyond = usePathname().startsWith("/admin/beyond-meghalaya");
+  const base = beyond ? "/admin/beyond-meghalaya" : "/admin/journeys";
   const isNew = slugKey === "new";
   const { row, setRow, hydrated, formKey, loadError, canSave, applySaved } =
     useStudioListingHydration<Journey>({
@@ -204,7 +207,7 @@ export default function JourneyEditorPage() {
         title={isNew ? "New journey" : row.name || "Edit journey"}
         description="Edits load from live Studio data before this form opens, so seed defaults cannot overwrite your work."
         actions={
-          <AdminButton variant="ghost" onClick={() => router.push("/admin/journeys")}>
+          <AdminButton variant="ghost" onClick={() => router.push(base)}>
             Back to list
           </AdminButton>
         }
@@ -276,6 +279,7 @@ export default function JourneyEditorPage() {
             groupSize: String(fd.get("groupSize") || ""),
             itinerary: compactJourneyItinerary(row.itinerary ?? []),
             status: String(fd.get("status") || "active") as Journey["status"],
+            beyondMeghalaya: isNew ? beyond : row.beyondMeghalaya === true,
             backendId: String(fd.get("backendId") || "").trim() || undefined,
             idCode: String(fd.get("idCode") || "").trim() || undefined,
             paymentLink: String(fd.get("paymentLink") || "").trim() || undefined,
@@ -301,7 +305,7 @@ export default function JourneyEditorPage() {
           if (res.ok) {
             setNote("Saved. Your edits are stored live — refresh to confirm they stuck.");
             applySaved(next);
-            if (isNew) router.replace(`/admin/journeys/${nextSlug}`);
+            if (isNew) router.replace(`${base}/${nextSlug}`);
           } else {
             setNote(res.error ?? "Could not save.");
           }

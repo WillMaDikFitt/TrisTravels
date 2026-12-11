@@ -309,7 +309,52 @@ export const FIXED_DEPARTURE_PATCHES: Record<string, FixedDeparturePatch> = {
   },
 };
 
-export const FIXED_LISTING_INTRO = {
+/** Intro block at the top of a journeys listing (Fixed, Beyond Meghalaya). */
+export type ListingIntro = {
+  eyebrow: string;
+  title: string;
+  lead: string;
+  body: string[];
+  closing: string;
+  whyTitle: string;
+  why: { title: string; body: string; icon: string }[];
+};
+
+export const BEYOND_LISTING_INTRO: ListingIntro = {
+  eyebrow: "Beyond Meghalaya",
+  title: "The Road Doesn't End at the Hills",
+  lead: "Meghalaya is where our journeys begin — but the road keeps going. These trips carry the same slow, local way of travelling past the state's borders.",
+  body: [
+    "Every route here is planned with the care we bring to our home hills: thoughtful stays, unhurried days, and time with the people who call each place home.",
+    "Some journeys run as fixed departures you can simply join. Others are curated, so you can shape the dates and pace around you.",
+  ],
+  closing: "Come for the hills —\nstay for the road beyond.",
+  whyTitle: "Why Travel Beyond With TRIS",
+  why: [
+    {
+      title: "New Horizons",
+      body: "Fresh landscapes and cultures beyond the state",
+      icon: "local",
+    },
+    {
+      title: "Your Way to Travel",
+      body: "Join a fixed departure or shape your own dates",
+      icon: "calendar",
+    },
+    {
+      title: "Solo or Together",
+      body: "Come alone, as a couple, or with the whole family",
+      icon: "users",
+    },
+    {
+      title: "Zero Planning Stress",
+      body: "We handle the details. You just travel",
+      icon: "relax",
+    },
+  ],
+};
+
+export const FIXED_LISTING_INTRO: ListingIntro = {
   eyebrow: "Fixed departures",
   title: "Some Journeys Are Better Shared",
   lead: "Whether you're chasing clouds in the Khasi Hills, dancing at a local festival, or hiking to ancient living root bridges — some experiences are just richer when shared.",

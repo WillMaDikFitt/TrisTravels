@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getAdminDb } from "@/lib/firebase/admin";
 import { getAdminAuth } from "@/lib/firebase/admin";
+import { requireStaff } from "@/lib/admin-auth";
 import { asIsoString, sanitizeForClient } from "@/lib/firebase/admin-read";
 import { memoryStore, uid } from "@/lib/store";
 import type { ClosureRecord, EnquiryRecord, PlatformSettings, UserRole } from "@/lib/types";
@@ -20,7 +21,7 @@ function revalidateListingPaths(collection: string, id: string) {
   if (collection === "experiences") {
     paths.push("/experiences", `/experiences/${id}`, `/experiences/${id}/book`);
   } else if (collection === "journeys") {
-    paths.push("/journeys", `/journeys/${id}`, `/journeys/${id}/book`, `/journeys/${id}/enquire`);
+    paths.push("/journeys", "/beyond-meghalaya", `/journeys/${id}`, `/journeys/${id}/book`, `/journeys/${id}/enquire`);
   } else if (collection === "destinations") {
     paths.push("/destinations", `/destinations/${id}`);
   } else if (collection === "stories") {
@@ -108,6 +109,28 @@ export async function saveSettings(settings: PlatformSettings) {
     console.error("revalidatePath after saveSettings failed:", err);
   }
   return { ok: true as const, settings };
+}
+
+/** Writes only this flag, so it can't overwrite other settings. */
+export async function saveBeyondComingSoon(
+  idToken: string | null,
+  on: boolean,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const gate = await requireStaff(idToken);
+  if (!gate.ok) return { ok: false, error: gate.error };
+  const db = getAdminDb();
+  if (!db) return { ok: false, error: SAVE_UNAVAILABLE };
+  try {
+    await db
+      .collection("settings")
+      .doc("platform")
+      .set({ beyondComingSoon: on === true }, { merge: true });
+    revalidatePath("/beyond-meghalaya");
+    return { ok: true };
+  } catch (err) {
+    console.error("saveBeyondComingSoon failed:", err);
+    return { ok: false, error: "Could not save. Check your connection and try again." };
+  }
 }
 
 export async function saveClosure(input: Omit<ClosureRecord, "id"> & { id?: string }) {

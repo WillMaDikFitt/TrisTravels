@@ -54,6 +54,12 @@ const moreGroups = [
       { href: "/contact", title: "Contact", tag: "Write to the team" },
     ],
   },
+  {
+    label: "Beyond Meghalaya",
+    links: [
+      { href: "/beyond-meghalaya", title: "Beyond Meghalaya", tag: "Journeys outside the state" },
+    ],
+  },
 ] as const;
 
 /** Phone menu: these sections share the first card; the "More" groups follow in their own cards. */

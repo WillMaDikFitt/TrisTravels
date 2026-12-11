@@ -485,10 +485,14 @@ export default async function JourneyDetailPage({ params }: Props) {
         className="py-8 md:py-10"
         eyebrow="Keep exploring"
         title="Browse more journeys"
-        primary={{
-          href: isFixed ? "/journeys?type=small-group" : "/journeys?type=curated",
-          label: isFixed ? "All fixed departures" : "All curated journeys",
-        }}
+        primary={
+          journey.beyondMeghalaya
+            ? { href: "/beyond-meghalaya", label: "All journeys beyond Meghalaya" }
+            : {
+                href: isFixed ? "/journeys?type=small-group" : "/journeys?type=curated",
+                label: isFixed ? "All fixed departures" : "All curated journeys",
+              }
+        }
       />
     </div>
   );

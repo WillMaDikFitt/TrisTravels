@@ -17,7 +17,7 @@ import { FilterPills, ListingShell } from "@/components/listings/ListingShell";
 import { StaggerChildren, StaggerItem } from "@/components/motion/Motion";
 import { CtaBand } from "@/components/ui/CtaBand";
 import { CURATED_ONLINE_BOOK_DAYS } from "@/data/journey-options";
-import { FIXED_LISTING_INTRO } from "@/data/fixed-departures";
+import { BEYOND_LISTING_INTRO, FIXED_LISTING_INTRO } from "@/data/fixed-departures";
 import { cn } from "@/lib/utils";
 
 const FIXED_WHY_ICONS: Record<string, LucideIcon> = {
@@ -55,11 +55,18 @@ function durationOf(days: number): DurationFilter {
   return "long";
 }
 
-export function JourneysBrowser({ journeys }: { journeys: Journey[] }) {
+export function JourneysBrowser({
+  journeys,
+  isBeyond = false,
+}: {
+  journeys: Journey[];
+  /** Rendered as /beyond-meghalaya rather than /journeys. */
+  isBeyond?: boolean;
+}) {
   const search = useSearchParams();
   const typeParam = search.get("type");
   const type: JourneyType | null =
-    typeParam === "curated" || typeParam === "small-group" ? typeParam : null;
+    !isBeyond && (typeParam === "curated" || typeParam === "small-group") ? typeParam : null;
   const [style, setStyle] = useState<string | null>(null);
   const [duration, setDuration] = useState<DurationFilter | null>(null);
 
@@ -99,25 +106,25 @@ export function JourneysBrowser({ journeys }: { journeys: Journey[] }) {
 
   const isCurated = type === "curated";
   const isFixed = type === "small-group";
+  const listingIntro = isFixed ? FIXED_LISTING_INTRO : isBeyond ? BEYOND_LISTING_INTRO : null;
   const title = isCurated
     ? "Curated journeys"
-    : isFixed
-      ? FIXED_LISTING_INTRO.title
+    : listingIntro
+      ? listingIntro.title
       : "Multi-day routes";
-  const description = isCurated
-    ? undefined
-    : isFixed
+  const description =
+    isCurated || listingIntro
       ? undefined
       : "Curated packages and fixed departures — filter by style and length.";
 
   return (
     <>
       <ListingShell
-        eyebrow={isFixed ? FIXED_LISTING_INTRO.eyebrow : "Journeys"}
+        eyebrow={listingIntro ? listingIntro.eyebrow : "Journeys"}
         title={title}
         description={description}
-        introClassName={isFixed ? "mt-6" : undefined}
-        contentClassName={isFixed ? "mt-12 md:mt-14" : undefined}
+        introClassName={listingIntro ? "mt-6" : undefined}
+        contentClassName={listingIntro ? "mt-12 md:mt-14" : undefined}
         intro={
           isCurated ? (
             <div className="max-w-2xl space-y-3 text-sm leading-relaxed text-on-surface-variant md:text-[0.95rem]">
@@ -130,28 +137,26 @@ export function JourneysBrowser({ journeys }: { journeys: Journey[] }) {
                 Enquire or customise
               </p>
             </div>
-          ) : isFixed ? (
+          ) : listingIntro ? (
             <div className="grid gap-10 lg:grid-cols-12 lg:gap-14 lg:items-start">
               <div className="lg:col-span-5">
                 <p className="text-base leading-relaxed text-on-surface-variant md:text-lg md:leading-relaxed">
-                  {FIXED_LISTING_INTRO.lead}
+                  {listingIntro.lead}
                 </p>
                 <div className="mt-5 space-y-3 text-sm leading-relaxed text-on-surface-variant md:text-[0.95rem]">
-                  {FIXED_LISTING_INTRO.body.map((p) => (
+                  {listingIntro.body.map((p) => (
                     <p key={p.slice(0, 40)}>{p}</p>
                   ))}
                 </div>
-                <p className="mt-6 font-[family-name:var(--font-playfair)] text-xl italic text-primary md:text-2xl">
-                  Just show up with your curiosity —
-                  <br />
-                  we&apos;ll handle the rest.
+                <p className="mt-6 font-[family-name:var(--font-playfair)] text-xl whitespace-pre-line italic text-primary md:text-2xl">
+                  {listingIntro.closing}
                 </p>
               </div>
 
               <div className="border-t border-outline-variant/35 pt-8 lg:col-span-7 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-12">
-                <p className="label-caps text-highlight">{FIXED_LISTING_INTRO.whyTitle}</p>
+                <p className="label-caps text-highlight">{listingIntro.whyTitle}</p>
                 <ul className="mt-6 grid gap-6 sm:grid-cols-2 sm:gap-x-8 sm:gap-y-7">
-                  {FIXED_LISTING_INTRO.why.map((item) => {
+                  {listingIntro.why.map((item) => {
                     const Icon = FIXED_WHY_ICONS[item.icon] ?? Sparkles;
                     return (
                       <li key={item.title} className="flex gap-3">
@@ -232,7 +237,11 @@ export function JourneysBrowser({ journeys }: { journeys: Journey[] }) {
           ))}
         </StaggerChildren>
         {!filtered.length && (
-          <p className="py-16 text-center text-on-surface-variant">No journeys match these filters.</p>
+          <p className="py-16 text-center text-on-surface-variant">
+            {isBeyond && !inType.length
+              ? "New journeys are being added — check back soon."
+              : "No journeys match these filters."}
+          </p>
         )}
       </ListingShell>
       <CtaBand
