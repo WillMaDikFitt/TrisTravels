@@ -6,12 +6,16 @@ type Props = {
   className?: string;
 };
 
-function formatNotSuitableFor(items: string[]) {
-  const first = items.find((item) => item.trim())?.trim() ?? "";
-  return first.split(/\s+/).slice(0, 3).join(" ");
+/** Every point, in full — minus any "- " / "• " bullet typed into Studio. */
+function notSuitableForList(items: string[]) {
+  return items.map((item) => item.replace(/^\s*[-–•*]\s*/, "").trim()).filter(Boolean);
 }
 
-export function journeyListingMetaItems(journey: Journey) {
+/** `value` is a list for "Not suitable for"; render it as one. */
+export function journeyListingMetaItems(
+  journey: Journey,
+): { label: string; value: string | string[] }[] {
+  const notSuitableFor = notSuitableForList(journey.notSuitableFor ?? []);
   const duration = `${journey.days} days · ${journey.nights} nights`;
   const style = journey.style?.filter(Boolean).join(" · ") || "—";
 
@@ -20,9 +24,7 @@ export function journeyListingMetaItems(journey: Journey) {
     { label: "From price", value: formatINR(journey.priceFrom) },
     { label: "Best time to travel", value: journey.season || "—" },
     { label: "Style", value: style },
-    ...(journey.notSuitableFor?.length
-      ? [{ label: "Not suitable for", value: formatNotSuitableFor(journey.notSuitableFor) }]
-      : []),
+    ...(notSuitableFor.length ? [{ label: "Not suitable for", value: notSuitableFor }] : []),
   ];
 }
 
@@ -41,7 +43,9 @@ export function JourneyListingMeta({ journey, className }: Props) {
           <dt className="text-[10px] font-semibold tracking-[0.14em] text-on-surface-variant uppercase">
             {label}
           </dt>
-          <dd className="mt-1 font-sans text-[13px] leading-snug text-primary">{value}</dd>
+          <dd className="mt-1 font-sans text-[13px] leading-snug text-primary">
+            {Array.isArray(value) ? value.join(" · ") : value}
+          </dd>
         </div>
       ))}
     </dl>

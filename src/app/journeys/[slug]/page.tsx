@@ -77,7 +77,7 @@ export default async function JourneyDetailPage({ params }: Props) {
         year: "numeric",
       }) + (seatsLeft(d) > 0 ? "" : " (sold out)"),
   );
-  const glance = [
+  const glance: { label: string; value: string | string[] }[] = [
     ...journeyListingMetaItems(journey),
     ...(isFixed && journey.groupSize
       ? [{ label: "Group size", value: journey.groupSize }]
@@ -158,9 +158,17 @@ export default async function JourneyDetailPage({ params }: Props) {
                     <p className="text-[10px] font-semibold tracking-[0.12em] text-on-surface-variant uppercase">
                       {item.label}
                     </p>
-                    <p className="mt-0.5 text-sm leading-snug font-medium text-primary">
-                      {item.value}
-                    </p>
+                    {Array.isArray(item.value) ? (
+                      <ul className="mt-1 list-disc space-y-1 pl-4 text-sm leading-snug font-medium text-primary marker:text-highlight">
+                        {item.value.map((point) => (
+                          <li key={point}>{point}</li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="mt-0.5 text-sm leading-snug font-medium text-primary">
+                        {item.value}
+                      </p>
+                    )}
                   </div>
                 </div>
               );

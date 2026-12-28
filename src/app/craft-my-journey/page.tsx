@@ -204,7 +204,10 @@ export default function CraftMyJourneyPage() {
       stayStyle,
   );
 
-  const canSubmit = step0Valid && step1Valid;
+  // Required: any amount above zero; commas, spaces and ₹ are allowed ("25,000").
+  const budgetValid = Number(form.budgetPerPerson.replace(/[₹,\s]/g, "")) > 0;
+
+  const canSubmit = step0Valid && step1Valid && budgetValid;
 
   async function handleSubmit() {
     if (!canSubmit || sending || !vehicleId || !stayStyle || !transportMeta || !stayMeta) return;
@@ -595,10 +598,14 @@ export default function CraftMyJourneyPage() {
                       name="budgetPerPerson"
                       type="text"
                       inputMode="decimal"
+                      required
                       value={form.budgetPerPerson}
                       onChange={(v) => setField("budgetPerPerson", v)}
-                      placeholder="Open amount — e.g. 25000. Optional."
+                      placeholder="Open amount — e.g. 25000"
                     />
+                    {form.budgetPerPerson.trim() && !budgetValid ? (
+                      <p className="mt-2 text-xs text-red-700">Enter an amount in numbers, e.g. 25000.</p>
+                    ) : null}
                   </FieldGroup>
 
                   <FieldGroup title="Not suitable for">
@@ -627,6 +634,10 @@ export default function CraftMyJourneyPage() {
                 {submitError ? (
                   <p className="mt-4 text-sm text-primary" role="alert">
                     {submitError}
+                  </p>
+                ) : !budgetValid ? (
+                  <p className="mt-4 text-sm text-on-surface-variant">
+                    Add your budget per person to send the brief.
                   </p>
                 ) : null}
 

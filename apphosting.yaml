@@ -1,0 +1,79 @@
+# Firebase App Hosting config for tristravels.com.
+# Secret values live in Cloud Secret Manager, never in this file — see Docs/firebase-hosting.md.
+# A value set in the Firebase console overrides the same name here.
+
+runConfig:
+  # Scale to zero when idle (no cost); cap instances so a traffic spike can't run up the bill.
+  minInstances: 0
+  maxInstances: 3
+  concurrency: 80
+  cpu: 1
+  memoryMiB: 1024
+
+env:
+  # --- Site (public) ---
+  - variable: NEXT_PUBLIC_SITE_URL
+    value: https://tristravels.com
+  - variable: NEXT_PUBLIC_INSTAGRAM_URL
+    value: https://www.instagram.com/trisexperiences/
+  - variable: NEXT_PUBLIC_FACEBOOK_URL
+    value: https://www.facebook.com/p/Tris-Travels-Meghalaya-61583648971195/
+
+  # --- Firebase web config (public by design; baked into the browser bundle at build) ---
+  - variable: NEXT_PUBLIC_FIREBASE_API_KEY
+    value: AIzaSyD5w4ekuK8IZAvCQBpEeFUY7vMpPGRCiA0
+  - variable: NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
+    value: tristravels-b3478.firebaseapp.com
+  - variable: NEXT_PUBLIC_FIREBASE_PROJECT_ID
+    value: tristravels-b3478
+  - variable: NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET
+    value: tristravels-b3478.firebasestorage.app
+  - variable: NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID
+    value: "539548258438"
+  - variable: NEXT_PUBLIC_FIREBASE_APP_ID
+    value: 1:539548258438:web:d8f581bc9ae1a9fccb8107
+  - variable: NEXT_PUBLIC_ADMIN_EMAILS
+    value: trissimai03@gmail.com,saraniya.chithra@lufthansa-group.com
+
+  # --- Firebase Admin (server) ---
+  - variable: FIREBASE_PROJECT_ID
+    value: tristravels-b3478
+  - variable: FIREBASE_CLIENT_EMAIL
+    value: firebase-adminsdk-fbsvc@tristravels-b3478.iam.gserviceaccount.com
+  - variable: FIREBASE_PRIVATE_KEY
+    secret: FIREBASE_PRIVATE_KEY
+
+  # --- Cloudinary (Studio image uploads) ---
+  - variable: CLOUDINARY_CLOUD_NAME
+    value: dyorqr3po
+  - variable: CLOUDINARY_API_KEY
+    value: "118583448345725"
+  - variable: CLOUDINARY_FOLDER
+    value: TrisTravels
+  - variable: CLOUDINARY_API_SECRET
+    secret: CLOUDINARY_API_SECRET
+
+  # --- Razorpay ---
+  - variable: NEXT_PUBLIC_RAZORPAY_KEY_ID
+    value: rzp_live_TZ9HVOEgNCpmGu
+  - variable: RAZORPAY_KEY_SECRET
+    secret: RAZORPAY_KEY_SECRET
+  # Uncomment once the secret exists (Razorpay → Webhooks → /api/razorpay/webhook):
+  # - variable: RAZORPAY_WEBHOOK_SECRET
+  #   secret: RAZORPAY_WEBHOOK_SECRET
+
+  # --- Gmail (booking + enquiry emails) ---
+  - variable: GMAIL_USER
+    value: tristravelbookings@gmail.com
+  - variable: NOTIFY_BOOKINGS_EMAIL
+    value: tristravelbookings@gmail.com
+  - variable: GMAIL_APP_PASSWORD
+    secret: GMAIL_APP_PASSWORD
+    availability:
+      - RUNTIME
+
+  # --- Daily balance reminders (called by Cloud Scheduler) ---
+  - variable: CRON_SECRET
+    secret: CRON_SECRET
+    availability:
+      - RUNTIME
